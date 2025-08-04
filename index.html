@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador de Planificación Anual Religión</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .card {
+            transition: transform 0.2s ease-in-out, background-color 0.3s ease-in-out;
+            cursor: pointer;
+            position: relative;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card.completed {
+            background-color: #d1fae5; /* Verde pálido para unidades completadas */
+            border: 2px solid #34d399; /* Borde verde */
+        }
+        .modal-content {
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .checkbox-container {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 10;
+        }
+        .checkbox-container input {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="p-6">
+
+    <!-- Encabezado y resumen del plan -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8 max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-2 text-center text-indigo-800">Planificación Anual de Religión Católica</h1>
+        
+        <!-- Selector de cursos -->
+        <div class="flex flex-col items-center mb-4">
+            <label for="curso-selector" class="text-lg font-semibold text-gray-700 mb-2">Selecciona el curso:</label>
+            <select id="curso-selector" class="block w-full md:w-1/2 p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="1">1° básico</option>
+                <option value="2">2° básico</option>
+                <option value="3">3° básico</option>
+                <option value="4">4° básico</option>
+                <option value="5">5° básico</option>
+                <option value="6">6° básico</option>
+                <option value="7">7° básico</option>
+                <option value="8">8° básico</option>
+            </select>
+        </div>
+
+        <p class="text-gray-700 text-sm italic text-center">Análisis y visualización interactiva de la planificación anual para facilitar la comprensión y la creación de sesiones de clase.</p>
+
+        <!-- Metas anuales (Se actualizará dinámicamente) -->
+        <div id="metas-anuales" class="mt-6 border-t pt-4">
+            <!-- Las metas anuales se insertarán aquí por JavaScript -->
+        </div>
+    </div>
+
+    <!-- Contenedor de las unidades -->
+    <div id="unidades-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <!-- Las tarjetas de las unidades se insertarán aquí por JavaScript -->
+    </div>
+
+    <!-- Modal para ver el detalle de la unidad -->
+    <div id="modal-unidad" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-3xl modal-content">
+            <div class="flex justify-between items-center border-b pb-4 mb-4">
+                <h3 id="modal-title" class="text-2xl font-bold text-indigo-800"></h3>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-800 text-2xl font-bold">&times;</button>
+            </div>
+            <div id="modal-body" class="text-gray-700 space-y-4">
+                <!-- El contenido de la unidad se insertará aquí por JavaScript -->
+            </div>
+            <div class="mt-6 pt-4 border-t flex justify-end">
+                <button id="crear-sesion-btn" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-indigo-700 transition duration-200">
+                    Generar Sesión de Clase
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para la sesión de clase -->
+    <div id="modal-sesion" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-3xl modal-content">
+            <div class="flex justify-between items-center border-b pb-4 mb-4">
+                <h3 class="text-2xl font-bold text-indigo-800">Planificación de Sesión</h3>
+                <button id="close-sesion-modal" class="text-gray-500 hover:text-gray-800 text-2xl font-bold">&times;</button>
+            </div>
+            <div id="sesion-body" class="text-gray-700 space-y-4">
+                <!-- La plantilla de la sesión se insertará aquí por JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos extraídos de todos los documentos de planificación para Religión
+        const allPlanificacionesData = {
+            '1': {
+                metas: [
+                    "Los estudiantes serán capaces de valorar en la vida de Jesús la ternura, el cuidado y el cariño que tiene por todas las personas."
+                ],
+                unidades: [
+                    {
+                        unidad: "Unidad 5 (cambié el orden)",
+                        nombre: "Un amor infinito",
+                        descripcion: "Conoceremos la entrega de Jesús por nosotros en su Pasión, muerte y resurrección, aprovechando el tiempo litúrgico que estamos viviendo.",
+                        oas: ["OA Reflexionar sobre el momento de la Muerte y Resurrección de Jesús como la máxima expresión de amor por cada uno."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar ahondando en la Semana Santa. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "10 sesiones de 45 minutos (5 presenciales, 5 en la casa).",
+                        aporteMetas: "Entender la entrega de Jesús en su Pasión, muerte y resurrección, nos ayuda a entender como Él nos ama."
+                    },
+                    {
+                        unidad: "Unidad 1",
+                        nombre: "En un lugar lejano",
+                        descripcion: "Se presenta en mapas y relatos donde queda Belén, para luego ver la anunciación, los sueños de José que lo llevaron a aceptar a María y las dificultades que tuvieron juntos para hospedarse en Belén.",
+                        oas: ["OA Apreciar la aceptación libre de María y de José a la propuesta del ángel, y la capacidad para superar con alegría las dificultades que se presentan."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar sobre lo que pasó con María y José antes del nacimiento de Jesús. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Entender las dificultades previas al nacimiento de Cristo nos ayuda a entender el amor que nos tiene."
+                    },
+                    {
+                        unidad: "Unidad 2",
+                        nombre: "Un gran acontecimiento",
+                        descripcion: "Conoceremos el sencillo nacimiento de Jesús en Belén y la visita de los Pastores y Reyes Magos.",
+                        oas: ["OA Comprender las circunstancias que rodearon el nacimiento de Jesús, para imitar su sencillez de vida."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar que busquen imitar la sencillez de Jesús. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Entender las dificultades del nacimiento de Jesús y cómo la Sagrada Familia acoge a sus primeras visitas nos ayuda a entender el amor que Dios nos tiene."
+                    },
+                    {
+                        unidad: "Unidad 3",
+                        nombre: "Un niño como yo",
+                        descripcion: "Abordaremos la infancia de Jesús, desde cómo era la Sagrada Familia y Jesús con sus amigos, hasta la perdida del niño en el Templo y cómo lo encontraron.",
+                        oas: ["OA Apreciar que Jesús fue un niño como ellos, al que es posible imitar especialmente en sus acciones de buen trato con los demás."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar comparando sus vivencias con las de Jesús. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Entender la relación de la Sagrada Familia y cómo trataba Jesús a sus amigos, nos ayuda a entender cómo Jesús nos ama."
+                    },
+                    {
+                        unidad: "Unidad 4",
+                        nombre: "Contigo aprendo",
+                        descripcion: "Comenzaremos pensando en el futuro ¿Qué les gustaría ser de grandes? Para pasar a la vida adulta y pública de Jesús, sobre todo en el trato a sus amigos, sus enseñanzas y milagros.",
+                        oas: ["OA Conocer acontecimientos y enseñanzas de la vida pública de Jesús, destacando su cariño y preocupación por las necesidades de quienes los rodean."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar imaginando sus futuros a la luz de lo que hizo Jesús. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Entender las relaciones que tenía Jesús adulto con sus amigos y quienes lo rodeaban nos ayuda a entender como Él nos ama."
+                    },
+                    {
+                        unidad: "Unidad 6",
+                        nombre: "Dónde te encuentro",
+                        descripcion: "Veremos que Jesús no nos quiso dejar solos, sino que nos regaló la familia de la Iglesia, al Ángel de la Guarda y en cada Sagrario se quedó en forma de pan, en la Eucaristía.",
+                        oas: ["OA Descubrir distintas formas en que Jesús ayuda a cada uno, estableciendo formas personales de relacionarse con Él."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar abordando los regalos que nos dejó Jesús para que sigamos con él y no estemos solos. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Entender que Jesús cuando se fue no nos quiso dejar solos, sino que nos dejó una familia, nos regaló nuestros ángeles de la guarda y además se quedó en la Eucaristía, nos ayuda a entender como Él nos ama."
+                    }
+                ]
+            },
+            '2': {
+                metas: [
+                    "Descubrir en la familia de Jesús el compromiso con la persona, con la naturaleza y la comunidad."
+                ],
+                unidades: [
+                    {
+                        unidad: "Unidad 1",
+                        nombre: "Así comenzó todo",
+                        descripcion: "Los estudiantes comienzan dibujando lo que más les gusta de la creación para luego aprender como fue creado el mundo, y como nos alejamos de Dios y la promesa de salvación a través de su hijo.",
+                        oas: ["OA Reconocer la Creación y la promesa de salvación como manifestación del amor de Dios y la ayuda constante que ofrece."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar sobre la creación y la promesa de salvación. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "10 sesiones de 45 minutos (5 clases presenciales, 5 clases en la casa).",
+                        aporteMetas: "Aprender sobre la creación de Dios aporta a entender cómo debemos cuidarla."
+                    },
+                    {
+                        unidad: "Unidad 2",
+                        nombre: "Un gran hijo",
+                        descripcion: "Ver que Jesús es el hijo del padre a través de su bautismo y transfiguración para luego valorar su relación, como se comunicaban y la oración que nos enseñó para que nosotros también podamos hablarle al Padre.",
+                        oas: ["OA Reconocer a Jesús como Hijo de Dios, imitando su ejemplo en la propia familia."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, imitando el ejemplo de Jesús con su padre. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 clases presenciales, 4 clases en la casa).",
+                        aporteMetas: "Aporta a las metas a través de entender la relación familiar de cariño que hay entre el Padre y el Hijo."
+                    },
+                    {
+                        unidad: "Unidad 3",
+                        nombre: "Un trío inseparable",
+                        descripcion: "Analizaremos la Santísima Trinidad, entendiendo que Dios Padre, Hijo y Espíritu Santo son tres personas diferentes en un solo Dios. Además, veremos como dirigirnos a cada uno de ellos o en qué momentos pedirle ayuda a cada uno en concreto.",
+                        oas: ["OA Conocer la familia divina de Jesús y sus distintos roles, para acudir a ella frente a las necesidades propias y de los demás."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, por medio del análisis de la Santísima Trinidad. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 clases presenciales, 4 clases en la casa).",
+                        aporteMetas: "Aporta a las metas establecidas al entender a la Santísima Trinidad como una comunidad."
+                    },
+                    {
+                        unidad: "Unidad 4",
+                        nombre: "La mejor de todas",
+                        descripcion: "Veremos la relación de Jesús con su mamá, la Virgen María, a quién nos entrega como madre de la humanidad en su crucifixión, a quién nosotros, los chilenos, llamamos Virgen del Carmen.",
+                        oas: ["OA Apreciar a la Virgen María como Madre de todos, que con su ejemplo maternal invita a vivir actitudes que favorecen la buena convivencia."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, comparando la relación de Jesús con su madre con la que tienen ellos mismos con sus mamás o una abuelita. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 clases presenciales, 4 clases en la casa).",
+                        aporteMetas: "Aporta a las metas a través de entender la relación familiar de cariño que hay entre el Jesús y su mamá, la Virgen María, que además es nuestra madre."
+                    },
+                    {
+                        unidad: "Unidad 5",
+                        nombre: "Qué gran papá",
+                        descripcion: "Veremos la relación de Jesús con su padre adoptivo san José y cómo este le enseñó a rezar y a trabajar. Además, veremos el cuidado de la naturaleza a través del trato respetuoso de esta por parte de San José.",
+                        oas: ["OA Identificar a San José como el padre adoptivo de Jesús, para imitar su cariño por Él y sus enseñanzas en relación al cuidado del entorno."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar analizando el cariño que existía entre Jesús y San José. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 clases presenciales, 4 clases en la casa).",
+                        aporteMetas: "En la relación de Jesús con San José vemos el compromiso que tenía con su familia y el cuidado de la naturaleza."
+                    },
+                    {
+                        unidad: "Unidad 6",
+                        nombre: "La gran familia de la tierra",
+                        descripcion: "Veremos a la Iglesia Católica como una gran familia a la que podemos pertenecer a través del bautismo. Identificaremos al Papa como el guía de la Iglesia y a los sacerdotes como la continuación de los apóstoles de Jesús.",
+                        oas: ["OA Reconocer a la Iglesia como la gran familia de Jesús y su contribución como comunidad de apoyo incondicional."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar sobre la familia que es la Iglesia. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 clases presenciales, 4 clases en la casa).",
+                        aporteMetas: "Aporta al analizar la familia de la Iglesia como una comunidad."
+                    }
+                ]
+            },
+            '3': {
+                metas: [
+                    "Comprender que Jesús invita a todas las personas a ser sus amigos, para construir una sociedad mejor."
+                ],
+                unidades: [
+                    {
+                        unidad: "Unidad 1",
+                        nombre: "Amigos verdaderos",
+                        descripcion: "Veremos características de buenos amigos, queriendo al otro tal como es, escuchar activamente a los amigos y buscar intereses sanos y bellos para hacer juntos.",
+                        oas: ["OA Descubrir características y actitudes de una verdadera amistad para cuidar de sí mismos y de sus amigos."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar que ahonden en la amistad. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "10 sesiones de 45 minutos (5 presenciales, 5 en la casa).",
+                        aporteMetas: "Aporta a entender como es una buena amistad."
+                    },
+                    {
+                        unidad: "Unidad 2",
+                        nombre: "Un primo único",
+                        descripcion: "Conocer la vida de Juan Bautista como quien preparó el camino para Jesús.",
+                        oas: ["OA Reconocer a Juan Bautista como el precursor de la misión de Cristo en la tierra, imitando su valentía y coherencia para defender la verdad."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar en relación a Juan Bautista. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Aporta a ver qué hace un buen amigo cuando no está con él."
+                    },
+                    {
+                        unidad: "Unidad 3",
+                        nombre: "Haciendo amigos",
+                        descripcion: "Entender que nos mueve a buscar nuevos amigos y cómo lograrlo imitando a Jesús con el llamado a los 12 apóstoles.",
+                        oas: ["OA Deducir de la relación de amistad que Jesús tuvo con los doce apóstoles, la necesidad de ser generosos con los demás, especialmente con los amigos."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar pensando en cómo hacer amigos nuevos. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Aporta al entender que Jesús hizo amigos que lo acompañaron en su camino, cuando estuvo en la tierra."
+                    },
+                    {
+                        unidad: "Unidad 4",
+                        nombre: "Todo tipo de amigos",
+                        descripcion: "Ver la amistad de Jesús con María Magdalena, Simón Pedro, Marta, María y Lázaro; analizando la diversidad, cómo ayudar a los amigos en sus necesidades, que los defectos personales no son un obstáculo para la amistad.",
+                        oas: ["OA Descubrir que Jesús invitó a todos a ser sus amigos, valorando la diversidad en la amistad como fuente de riqueza y crecimiento personal, junto con su amor incondicional."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar sobre cómo actuar con los amigos en distintas situaciones. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Aporta al entender que se puede tener amigos que uno no vea todos los días y a cómo actuar con ellos frente a las distintas situaciones."
+                    },
+                    {
+                        unidad: "Unidad 5",
+                        nombre: "Traspasando fronteras",
+                        descripcion: "Qué pasó en Pentecostés, y con San Pedro y San Pablo después de que Jesús se fue al cielo, en relación a la ayuda y cariño a los demás, aunque no estemos con ellos.",
+                        oas: ["OA Descubrir que Jesús permanece con sus amigos después de la Resurrección, para fomentar una actitud de ayuda permanente hacia los demás."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar analizando cómo preocuparse por las amistades que están lejos. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Aporta a entender cómo Jesús nos sigue acompañando aun cuando ya no está físicamente con nosotros; y como nosotros podemos seguir sus enseñanzas."
+                    },
+                    {
+                        unidad: "Unidad 6",
+                        nombre: "Amigos de todas las épocas",
+                        descripcion: "Ver la vida de algunos santos (Santa Teresa de los Andes, San Francisco de Asís, Santa Teresa de Calcuta y San Alberto Hurtado para analizar como ser amigos de Jesús hoy en día.",
+                        oas: ["OA Descubrir que la amistad de Jesús con personas de distintas épocas es un ejemplo para relacionarse con Él y los demás."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar definiendo cómo ser amigos de Jesús hoy en día ayudándolo a construir nuestra sociedad. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Aporta al entender que Jesús llama a todos a ser sus amigos."
+                    }
+                ]
+            },
+            '4': {
+                metas: [
+                    "Experimentar en diferentes expresiones religiosas que también hoy podemos ser amigos de Jesús."
+                ],
+                unidades: [
+                    {
+                        unidad: "Unidad 1",
+                        nombre: "Corazón inquieto",
+                        descripcion: "Abordar la necesidad de cada uno de sentirse queridos, las distintas formas concretas de expresar amor a otros y el amor incondicional.",
+                        oas: ["OA Reconocer en las experiencias personales que todas las personas necesitan sentirse amadas para ser felices."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, pensando en la propia necesidad de sentirse querido incondicionalmente y como pueden expresar amor a otros. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Reconocer que necesitamos ser amados."
+                    },
+                    {
+                        unidad: "Unidad 2",
+                        nombre: "Siempre acompañados",
+                        descripcion: "Abordar la coherencia y luego ver el bautismo de Jesús, la confirmación y la ayuda que nos da el Espíritu Santo.",
+                        oas: ["OA Apreciar la posibilidad de tener la compañía de Jesús a lo largo de toda la vida en los sacramentos, fortaleciendo la coherencia de vida en quienes son creyentes."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, a través de la búsqueda de la coherencia, algunos sacramentos y la ayuda del Espíritu Santo. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Ver como Jesús nos regala los sacramentos para estar más cerca de nosotros."
+                    },
+                    {
+                        unidad: "Unidad 3",
+                        nombre: "¿Y si nos peleamos?",
+                        descripcion: "Comenzar con las negaciones de Pedro y el perdón de Jesús para luego ver el sacramento de la reconciliación y terminar con el de la unción de los enfermos.",
+                        oas: ["OA Reconocer el amor de Dios en cada acto de perdón hacia quienes lo ofenden, aprendiendo a ser compasivos y a perdonar también a los demás."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, a través de entender la importancia del perdón que necesitamos de otros y que otros necesitan de nosotros. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Entender que Dios siempre nos perdona si nos arrepentimos."
+                    },
+                    {
+                        unidad: "Unidad 4",
+                        nombre: "Distintas maneras de ser sus amigos",
+                        descripcion: "Se analizan distintos sacramentos y el valor de las familias como distintas formas para vivir la amistad de Jesús.",
+                        oas: ["OA Descubrir las distintas formas en que Jesús llama a su servicio y al de la comunidad, apreciando la riqueza de cada uno de los distintos caminos."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, a través de pensar en qué caminos vocacionales existen como. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Identificar en las familias y los sacramentos de orden sacerdotal y matrimonio, distintas vocaciones para vivir la fe y amistad con Jesús."
+                    },
+                    {
+                        unidad: "Unidad 5",
+                        nombre: "Un gran milagro",
+                        descripcion: "Comenzar reflexionando como debemos tratar a las personas que queremos, para ver como Jesús quiso quedarse en la Eucaristía para continuar con nosotros; y como debemos prepararnos para recibirlo.",
+                        oas: ["OA Descubrir la presencia de Jesús en la Eucaristía y la importancia de prepararse para recibirlo."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, analizando como prepararse para recibir a Jesús. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Ver el sacramento de la Eucaristía como una forma de amor de Jesús por nosotros para que podamos estar con él siempre que lo queramos."
+                    },
+                    {
+                        unidad: "Unidad 6",
+                        nombre: "Hablemos",
+                        descripcion: "Ver como Jesús oraba para imitarlo en como rezar y que sirve para mantener una amistad unida a Dios.",
+                        oas: ["OA Comprender la oración personal como un valioso medio para mantener la relación de amistad con Jesús y con los demás, a través de un pequeño plan de vida espiritual."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, ejemplificando y realizando distintas formas de rezar basados en el ejemplo de Jesús. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Aprender a rezar y distintas formas para hacerlo ayuda a profundizar en la amistad con Jesús incluso hoy en día."
+                    }
+                ]
+            },
+            '5': {
+                metas: [
+                    "Comprender que Jesucristo es el Mesías esperado desde los inicios del mundo que puede dotar de gran sentido a la vida."
+                ],
+                unidades: [
+                    {
+                        unidad: "Unidad 1",
+                        nombre: "Hacia dónde voy",
+                        descripcion: "Comienza entendiendo la necesidad de trascender de nosotros y los demás, que podemos lograr a través de trabajar los propios talentos y nos ayuda reflexionar en la muerte y como queremos ser recordados, por nuestros deseos de eternidad.",
+                        oas: ["OA Descubrir la trascendencia de las acciones y la infinita dignidad de cada persona, a partir de las preguntas de la vida, la muerte y la convivencia."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, pensando en su propia trascendencia como seres humanos. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Al pensar en la propia trascendencia."
+                    },
+                    {
+                        unidad: "Unidad 2",
+                        nombre: "El comienzo del camino",
+                        descripcion: "Conocer los libros sagrados de otras religiones haciendo un paralelo con la nuestra en cuando a lo que dicen sobre la trascendencia de la vida y comenzar a analizar la historia de la salvación a través de Adán y Eva, Abraham y José de los sueños.",
+                        oas: ["OA Descubrir cómo se va cumpliendo la promesa de Dios Padre en la preparación del camino para la venida de su hijo Jesús a la tierra."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, descubriendo la historia de la Salvación desde por qué necesitamos ser salvados. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Al entender por qué necesitábamos ser salvados."
+                    },
+                    {
+                        unidad: "Unidad 3",
+                        nombre: "El valor de las promesas.",
+                        descripcion: "Continuar con la historia de la salvación a través de Moisés y algunos reyes y profetas, como David y Juan Bautista.",
+                        oas: ["OA Apreciar la promesa que Dios hace del Salvador a distintos personajes de la Biblia, aprendiendo de ellos a responder con generosidad ante situaciones que requieren de su ayuda."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, ahondando en la historia de la Salvación a través de Moisés, reyes y profetas. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Al conocer la historia de la salvación."
+                    },
+                    {
+                        unidad: "Unidad 4",
+                        nombre: "Ha llegado el gran día",
+                        descripcion: "Recordar y profundizar en el nacimiento de Jesús desde la anunciación hasta la visita de los Reyes Magos y pastores.",
+                        oas: ["OA Reconocer en el misterio de la Encarnación de Cristo y en sus primeros años de vida, una propuesta de acogida y apertura al diálogo."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, recordando y profundizando en el nacimiento de Jesús. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Al reconocer el misterio del nacimiento de Jesús."
+                    },
+                    {
+                        unidad: "Unidad 5",
+                        nombre: "Grandes prodigios",
+                        descripcion: "Reconocer en Jesús el cumplimiento de la promesa de salvación de Dios, a través de algunos milagros que realizaba, demostrando así su preocupación por nosotros.",
+                        oas: ["OA Reconocer a Jesús como verdadero Dios y verdadero hombre a través de sus milagros e imitar su preocupación por quienes lo rodean."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, reconociendo el Jesús el cumplimiento de la promesa de salvación. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Al reconocer en Jesús el cumplimiento de la promesa."
+                    },
+                    {
+                        unidad: "Unidad 6",
+                        nombre: "Un amor sin límites",
+                        descripcion: "Pensar en un proyecto de vida centrado en el prójimo, así como Jesús entregó su vida por nosotros por amor, los frutos (trascendencia) que eso tuvo y su posterior resurrección.",
+                        oas: ["OA Descubrir la Pasión, Muerte y Resurrección de Cristo como la manifestación más grande de amor por todos, que invita a amar al prójimo como culmen del propio proyecto de vida."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, pensando en sus propios proyectos de vida por amor a los demás como lo hizo Jesús. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Al poder pensar en la propia trascendencia por amor a los demás, así como lo hizo Jesús."
+                    }
+                ]
+            },
+            '6': {
+                metas: [
+                    "Los estudiantes serán capaces de valorar las enseñanzas de Jesús, como caminos que conducen integralmente a la felicidad de las personas."
+                ],
+                unidades: [
+                    {
+                        unidad: "Unidad 1",
+                        nombre: "Quiero ser feliz",
+                        descripcion: "En esta unidad veremos qué es la felicidad, por qué la buscamos, la relacionaremos con el bien y lo bueno para nosotros, descubriendo que la ayuda a los demás nos hace bien y da felicidad.",
+                        oas: ["OA Comprender la relación entre la búsqueda de la propia felicidad y el esfuerzo por hacer felices a los demás."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, sobre su propia felicidad. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "10 sesiones de 45 minutos (5 presenciales, 5 en la casa).",
+                        aporteMetas: "Entender que es la felicidad y lo bueno o lo que hace bien a cada uno."
+                    },
+                    {
+                        unidad: "Unidad 2",
+                        nombre: "La felicidad donde no se espera",
+                        descripcion: "En esta unidad se conocerá el Sermón de la Montaña y analizará cada bienaventuranza como un camino, distinto a lo que ofrece el mundo, para llegar a la felicidad.",
+                        oas: ["OA Apreciar las bienaventuranzas como caminos de verdadera felicidad, para perseverar con alegría en las dificultades."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, sobre la el camino que nos plantea Jesús para llegar a la felicidad. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Ver una opción distinta a los caminos que ofrece el mundo para ser felices."
+                    },
+                    {
+                        unidad: "Unidad 3",
+                        nombre: "El mejor reino",
+                        descripcion: "Comprender el significado del Reino de Dios a través de las palabras de Benedicto XVI y algunas parábolas.",
+                        oas: ["OA Comprender que el Reino de Dios es un maravilloso encuentro con Cristo y que Él aguarda la respuesta personal de cada uno, enseñándonos a ser pacientes con los demás."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, sobre cómo es el reino de Dios y cómo lo vivimos nosotros. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Entender cómo es el reino de Dios y que estamos invitados a vivirlo."
+                    },
+                    {
+                        unidad: "Unidad 4",
+                        nombre: "Distintas respuestas",
+                        descripcion: "Entender el significado de empatía a través de las parábolas y juzgar el actuar de los distintos personajes de estas ¿Qué habría hecho en su lugar?",
+                        oas: ["OA Analizar parábolas que contraponen dos comportamientos, destacando la cooperación y la importancia de interactuar de manera constructiva para relacionarse con el prójimo."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, sobre las relaciones que tienen con quienes los rodean, basados en las parábolas de Jesús. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Ver maneras concretas para vivir la felicidad, el reino de los cielos que nos promete Jesús a través de sus parábolas."
+                    },
+                    {
+                        unidad: "Unidad 5",
+                        nombre: "Mirar con otros ojos",
+                        descripcion: "Entender el significado de misericordia a través de distintas parábolas, para poder llevar a la práctica las enseñanzas de Jesús con el prójimo.",
+                        oas: ["OA Comprender la misericordia en las parábolas que se refieren a ella, ejercitándola según las necesidades de su entorno y sus posibilidades."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, ejercitando las enseñanzas que nos deja Jesús en sus parábolas. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Practicar maneras concretas para vivir la felicidad, el reino de los cielos que nos promete Jesús a través de sus parábolas."
+                    },
+                    {
+                        unidad: "Unidad 6",
+                        nombre: "Para amar a los demás",
+                        descripcion: "Conocer que Dios nos ama y aprender el mandamiento nuevo que Jesús nos dejó, reconociendo que solo podemos llegar a la felicidad a través de su práctica.",
+                        oas: ["OA Reconocer la iniciativa de Dios para amar a cada uno, como fundamento para amar a los demás con alegría, a la luz del mandamiento del amor."],
+                        aprendizajesProfundos: "La contextualización del aprendizaje, el aprendizaje a través del juego (que los ayuda a fortalecer su autoestima y a descubrir el conocimiento por ellos mismos) y el desarrollo de los conocimientos con trabajos en el hogar, reconociendo el amor que Dios nos tiene y aplicando de formas concretas las enseñanzas de Jesús sobre el amor a los demás. MBE, descriptores: 7.3, 7.7, 7.9, 7.11 y 7.12",
+                        competencias: "Carácter, colaboración, ciudadanía, comunicación y pensamiento crítico.",
+                        clases: "8 sesiones de 45 minutos (4 presenciales, 4 en la casa).",
+                        aporteMetas: "Reconociendo el amor que Dios tiene por cada uno para usarlo como ejemplo de vida en nuestras relaciones con los demás, lo que finalmente nos lleva a la felicidad."
+                    }
+                ]
+            },
+            '7': {
+                metas: [
+                    "Al final del año los estudiantes serán capaces de generar un proyecto que busque solucionar una problemática de su comunidad, involucrando tanto su humanidad corporal y espiritual, trascendiendo en como ser y siendo un aporte para la construcción de la sociedad, finalizando con el cuidado del medio ambiente, como la casa de todos nosotros."
+                ],
+                unidades: [
+                    {
+                        unidad: "Unidad 1",
+                        nombre: "La persona, una realidad corporal y espiritual",
+                        descripcion: "Gran idea: Creados persona humana, en una realidad corporal y espiritual para ser felices relacionándonos con los demás. El trabajo en base a proyectos que será generado por los estudiantes a nivel anual estará en etapa de detección de un problema de la realidad local. Todo esto será guiado desde el punto de vista de la unidad, la persona como ser espiritual y corporal.",
+                        oas: ["OA 3: Demostrar la importancia de la afectividad y la sexualidad como elemento constitutivo del ser humano y expresión del amor cristiano.", "OA 2: Construir diversos modos de relación humana que aporten al desarrollo cultural y a la convivencia, considerando las enseñanzas dadas por Jesús a través de las parábolas.", "OAA 6: Analizar la relación que existe con los demás y con Dios, como expresión de la dimensión trascendente de la persona humana."],
+                        aprendizajesProfundos: "Lo anterior responde al estándar 7 del MBE, descriptores: 7.2, 7.7 y 7.12",
+                        competencias: "Carácter, ciudadanía, colaboración, comunicación, creatividad y pensamiento crítico.",
+                        clases: "10 sesiones de 45 minutos (5 presenciales, 5 en la casa).",
+                        aporteMetas: "Aporta al entender al ser humano como ser con necesidades espirituales y corporales para buscar un problema que ellos mismos puedan resolver en la sociedad que los rodea."
+                    },
+                    {
+                        unidad: "Unidad 2",
+                        nombre: "La persona humana, ser transcendente en el tiempo",
+                        descripcion: "Gran idea: El ser humano, en cuanto persona, ser espiritual y corporal, busca la trascendencia a través de distintos elementos. El trabajo en base a proyectos que será generado por los estudiantes a nivel anual estará en etapa planificación de una solución al problema encontrado. Todo esto será guiado desde el punto de vista de la unidad, la persona y la trascendencia.",
+                        oas: ["OAA 6: Interesarse por exponer ideas, opiniones y propuestas diferentes desde la fe católica, evitando respuestas fáciles o moralizantes, respecto de los problemas de la vida humana.", "O A 4: Explicar, a partir de algunos relatos evangélicos, el aporte que el cristianismo otorga a la construcción social.", "OA 5: Interpretar la religiosidad del ser humano y su relación de la fe con la vida, en cuanto proceso de humanización, a través del modelo que los evangelios nos presentan en la persona de Jesús.", "OAA 7: Ofrecer respuestas a las problemáticas de la justicia y la fraternidad de nuestro medio, integrando en la vida la enseñanza de éticas humanizadoras para todos y del Pensamiento Social de la Iglesia para los creyentes."],
+                        aprendizajesProfundos: "Lo anterior responde al estándar 7 del MBE, descriptores: 7.2, 7.7 y 7.12",
+                        competencias: "Carácter, ciudadanía, colaboración, comunicación, creatividad y pensamiento crítico.",
+                        clases: "10 sesiones de 45 minutos (5 presenciales, 5 en la casa).",
+                        aporteMetas: "Al entender la importancia que tiene transcender para el ser humano y cómo a través de idear un plan que resuelva una problemática social lograrían trascender."
+                    },
+                    {
+                        unidad: "Unidad 3",
+                        nombre: "El cristianismo hace un aporte a la construcción social",
+                        descripcion: "Gran idea: El cristianismo busca aportar a la construcción social. El proyecto de los estudiantes estará en etapa ejecución de la solución al problema encontrado. Todo esto será guiado desde el punto de vista de la unidad, sobre cómo el cristianismo hace un aporte a la construcción de la sociedad.",
+                        oas: ["OA 1: Elaborar proyectos ecológicos para promover la responsabilidad del cuidado de la «casa común» a partir de la Enseñanza Social de la Iglesia.", "OA 5: Interpretar la religiosidad del ser humano y su relación de la fe con la vida, en cuanto proceso de humanización, a través del modelo que los evangelios nos presentan en la persona de Jesús.", "OAA 1: Respetar y cuidar de sí mismo, de las personas y del entorno, en cuanto actitud ética para todos, y como respuesta a la convicción religiosa de ser creados por Dios para los creyentes."],
+                        aprendizajesProfundos: "Lo anterior responde al estándar 7 del MBE, descriptores: 7.2, 7.7 y 7.12",
+                        competencias: "Carácter, ciudadanía, colaboración, comunicación, creatividad y pensamiento crítico.",
+                        clases: "20 sesiones de 45 minutos (10 presenciales, 10 en la casa).",
+                        aporteMetas: "A través de la ejecución de su plan para solucionar una problemática local, aportando como cristianos a la construcción de la sociedad."
+                    },
+                    {
+                        unidad: "Unidad 4",
+                        nombre: "El cuidado de la «Casa Común»",
+                        descripcion: "Gran idea: El planeta forma parte de la vida, por ende, debemos cuidarlo. El proyecto de los estudiantes a nivel anual estará en etapa evaluación de la ejecución e ideación de un proyecto para el cuidado de “la casa común”. Todo esto será guiado desde el punto de vista de la unidad, la persona y la trascendencia.",
+                        oas: ["OA 6: Describir la búsqueda de trascendencia de toda persona humana, desde las diversas manifestaciones religiosas, teniendo como modelo la relación de Jesús con su Padre.", "OA 1: Analizar la visión que los pueblos originarios tienen sobre la persona humana, la naturaleza, la divinidad, la relación entre ellos y sus semejanzas y/o diferencias con la enseñanza de la Iglesia.", "OAA 4: Conocer, interpretar y valorar como razonables las respuestas cristianas a las preguntas fundamentales del ser humano, comparándolas con la cosmovisión de los pueblos originarios del país y con otras perspectivas éticas y/o religiosas."],
+                        aprendizajesProfundos: "Lo anterior responde al estándar 7 del MBE, descriptores: 7.2, 7.7 y 7.12",
+                        competencias: "Carácter, ciudadanía, colaboración, comunicación, creatividad y pensamiento crítico.",
+                        clases: "16 sesiones de 45 minutos (8 presenciales, 8 en la casa).",
+                        aporteMetas: "A través de la autoevaluación de la ejecución del proyecto y el planteamiento sobre cómo podrían generar otro plan, esta vez para cuidar el medio ambiente."
+                    }
+                ]
+            },
+            '8': {
+                metas: [
+                    "Al final del año los estudiantes entenderán que la búsqueda de Dios se ha dado a lo largo de la historia humana, que nuestra dimensión espiritual es real y debe se trabajada, además serán capaces de pensar en las necesidades espirituales de los demás para poder ayudarlos, pidiendo ayuda al Espíritu Santo."
+                ],
+                unidades: [
+                    {
+                        unidad: "Unidad 1",
+                        nombre: "La dimensión espiritual del ser humano.",
+                        descripcion: "Gran idea: La dimensión espiritual nos relaciona con los principios que sustentan nuestras relaciones. El aprendizaje en base a proyectos que será generado por los estudiantes a nivel anual estará en etapa de detección de una problemática espiritual en nuestra localidad. Todo esto será guiado desde el punto de vista de la unidad, la dimensión espiritual del ser humano y nuestras relaciones con los demás.",
+                        oas: ["OA 3: Demostrar la importancia de la dimensión espiritual en la creación de nuevas relaciones de encuentro con los demás y con Dios y en la construcción de una mejor sociedad.", "OA 5: Relacionar el desarrollo espiritual con la religiosidad popular, desde la expresión de una fe auténtica.", "OAA 2: Fomentar la propia vida espiritual que permite mejorar el encuentro consigo mismo y con los demás en toda persona, y al mismo tiempo con Dios, en las personas creyentes."],
+                        aprendizajesProfundos: "Lo anterior responde al estándar 7 del MBE, descriptores: 7.2, 7.7 y 7.12",
+                        competencias: "Carácter, ciudadanía, colaboración, comunicación, creatividad y pensamiento crítico.",
+                        clases: "10 sesiones de 45 minutos (5 presenciales, 5 en la casa).",
+                        aporteMetas: "Abordar la unidad desde un aprendizaje basado en proyectos para generar una acción concreta con la que ayudar a la espiritualidad de la localidad, aporta a entender la necesidad del encuentro con otros y con Dios; y como, desde ahí, podemos ayudar a los demás."
+                    },
+                    {
+                        unidad: "Unidad 2",
+                        nombre: "La presencia del Espíritu Santo en la vivencia de la religión.",
+                        descripcion: "Gran idea: El Espíritu Santo acompaña a la Iglesia en su devenir en la historia humana. El aprendizaje en base a proyectos que será generado por los estudiantes a nivel anual estará en etapa planificación de una solución al problema espiritual encontrado. Todo esto, desde el punto de vista de la unidad, pidiendo la guía del Espíritu Santo.",
+                        oas: ["OA 4: Explicar el desarrollo personal y social, desde los principios y valores cristianos que emanan de los dones del Espíritu Santo, para el logro de una mejor sociedad.", "OA 5: Relacionar el desarrollo espiritual con la religiosidad popular, desde la expresión de una fe auténtica.", "OAA 8: Valorar la necesidad de ser consecuentes entre lo que se cree y se vive, teniendo como referente la vida y predicación de Jesús de Nazaret."],
+                        aprendizajesProfundos: "Lo anterior responde al estándar 7 del MBE, descriptores: 7.2, 7.7 y 7.12",
+                        competencias: "Carácter, ciudadanía, colaboración, comunicación, creatividad y pensamiento crítico.",
+                        clases: "10 sesiones de 45 minutos (5 presenciales, 5 en la casa).",
+                        aporteMetas: "Hacer un paralelo entre como el Espíritu Santo acompaña a la Iglesia y cómo ellos mismos acompañarán a otros en su espiritualidad a la vez que imploran su ayuda para la planificación del proyecto."
+                    },
+                    {
+                        unidad: "Unidad 3",
+                        nombre: "La religiosidad y la gracia nos ayudan a crecer como personas.",
+                        descripcion: "Gran idea: Los sacramentos contienen la gracia de Dios, que no es más que un encuentro con Jesús. El aprendizaje de los estudiantes estará en etapa ejecución del proyecto de ayuda espiritual. Guiado desde el punto de vista de la unidad, Fomentando la vida espiritual de los demás pidiendo movidos con la Gracia de Dios.",
+                        oas: ["OA 2: Demostrar la importancia que puede tener el aporte de la Gracia de Dios, para el desarrollo humano, cultural y familiar, otorgada a través de los sacramentos.", "OA 3: Demostrar la importancia de la dimensión espiritual en la creación de nuevas relaciones de encuentro con los demás y con Dios y en la construcción de una mejor sociedad.", "OAA 2: Fomentar la propia vida espiritual que permite mejorar el encuentro consigo mismo y con los demás en toda persona, y al mismo tiempo con Dios, en las personas creyentes."],
+                        aprendizajesProfundos: "Lo anterior responde al estándar 7 del MBE, descriptores: 7.2, 7.7 y 7.12",
+                        competencias: "Carácter, ciudadanía, colaboración, comunicación, creatividad y pensamiento crítico.",
+                        clases: "20 sesiones de 45 minutos (10 presenciales, 10 en la casa).",
+                        aporteMetas: "Entender cómo la religiosidad y la gracia nos ayudan a crecer como personas, al mismo tiempo que ellos mismos van madurando y llevando a cabo su proyecto de ayuda espiritual en sus familias, localidad, con amistades, entre otros, en la construcción de una mejor sociedad."
+                    },
+                    {
+                        unidad: "Unidad 4",
+                        nombre: "Las diferentes vivencias y expresiones de la religiosidad de los pueblos.",
+                        descripcion: "Gran idea: Las expresiones de religiosidad que se dan en los pueblos muestran las búsquedas de trascendencia. El proyecto de ayuda espiritual de los estudiantes a nivel anual estará en etapa evaluación ¿Qué salió bien? ¿Qué se puede mejorar? Analizado desde el punto de vista de la trascendencia propio, de quienes ayudaron. Todo esto será guiado desde el punto de vista de la unidad, la trascendencia de la persona humana, su búsqueda de Dios, que han tenido los pueblos a lo largo de la historia.",
+                        oas: ["OA 6: Describir la búsqueda de trascendencia de toda persona humana, desde las diversas manifestaciones religiosas, teniendo como modelo la relación de Jesús con su Padre.", "OA 1: Analizar la visión que los pueblos originarios tienen sobre la persona humana, la naturaleza, la divinidad, la relación entre ellos y sus semejanzas y/o diferencias con la enseñanza de la Iglesia.", "OAA 4: Conocer, interpretar y valorar como razonables las respuestas cristianas a las preguntas fundamentales del ser humano, comparándolas con la cosmovisión de los pueblos originarios del país y con otras perspectivas éticas y/o religiosas."],
+                        aprendizajesProfundos: "Lo anterior responde al estándar 7 del MBE, descriptores: 7.2, 7.7 y 7.12",
+                        competencias: "Carácter, ciudadanía, colaboración, comunicación, creatividad y pensamiento crítico.",
+                        clases: "16 sesiones de 45 minutos (8 presenciales, 8 en la casa).",
+                        aporteMetas: "La evaluación del proyecto de apoyo espiritual local en comparación con la espiritualidad de distintos pueblos."
+                    }
+                ]
+            }
+        };
+
+        // Referencias a los elementos del DOM
+        const unidadesContainer = document.getElementById('unidades-container');
+        const modalUnidad = document.getElementById('modal-unidad');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const closeModalBtn = document.getElementById('close-modal');
+        const crearSesionBtn = document.getElementById('crear-sesion-btn');
+        const modalSesion = document.getElementById('modal-sesion');
+        const sesionBody = document.getElementById('sesion-body');
+        const closeSesionModalBtn = document.getElementById('close-sesion-modal');
+        const cursoSelector = document.getElementById('curso-selector');
+        const metasAnualesContainer = document.getElementById('metas-anuales');
+
+        let unidadSeleccionada = null;
+
+        // Función para guardar el estado de las unidades completadas
+        function guardarEstadoUnidades(curso) {
+            const estado = {};
+            document.querySelectorAll('.card').forEach(card => {
+                const unidadId = card.dataset.unidadId;
+                const checkbox = card.querySelector('input[type="checkbox"]');
+                estado[unidadId] = checkbox.checked;
+            });
+            localStorage.setItem(`planificacion-religion-completada-${curso}`, JSON.stringify(estado));
+        }
+
+        // Función para cargar el estado de las unidades completadas
+        function cargarEstadoUnidades(curso) {
+            const estadoGuardado = localStorage.getItem(`planificacion-religion-completada-${curso}`);
+            return estadoGuardado ? JSON.parse(estadoGuardado) : {};
+        }
+
+        // Función para crear las tarjetas de las unidades
+        function crearTarjetasUnidades(curso) {
+            const planificacion = allPlanificacionesData[curso];
+            if (!planificacion) {
+                unidadesContainer.innerHTML = `<p class="text-center text-gray-500 text-lg mt-8">No hay datos de planificación para este curso.</p>`;
+                return;
+            }
+
+            unidadesContainer.innerHTML = '';
+            const estadoUnidades = cargarEstadoUnidades(curso);
+
+            planificacion.unidades.forEach((unidad, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl shadow-md p-6 card transform';
+                card.dataset.unidadId = `${curso}-${unidad.unidad}-${index}`;
+
+                const isCompleted = estadoUnidades[card.dataset.unidadId];
+                if (isCompleted) {
+                    card.classList.add('completed');
+                }
+
+                card.innerHTML = `
+                    <div class="checkbox-container">
+                        <input type="checkbox" class="w-5 h-5 text-green-600 bg-gray-100 border-gray-300 rounded focus:ring-green-500" ${isCompleted ? 'checked' : ''}>
+                    </div>
+                    <h4 class="text-xl font-bold mb-2 text-indigo-600">${unidad.unidad}: ${unidad.nombre}</h4>
+                    <p class="text-sm text-gray-500 mb-4">${unidad.descripcion.substring(0, 100)}...</p>
+                    <p class="text-sm text-gray-700">Clases: <span class="font-semibold">${unidad.clases}</span></p>
+                    <div class="mt-4 text-center">
+                        <button class="bg-indigo-500 text-white font-medium py-1 px-4 rounded-full text-sm hover:bg-indigo-600">Ver detalles</button>
+                    </div>
+                `;
+
+                // Event listener para el checkbox
+                const checkbox = card.querySelector('input[type="checkbox"]');
+                checkbox.addEventListener('change', (e) => {
+                    e.stopPropagation(); // Evitar que el clic en el checkbox active el modal
+                    if (checkbox.checked) {
+                        card.classList.add('completed');
+                    } else {
+                        card.classList.remove('completed');
+                    }
+                    guardarEstadoUnidades(curso);
+                });
+
+                // Event listener para el clic en la tarjeta (para abrir el modal)
+                card.addEventListener('click', () => mostrarModalUnidad(unidad, curso));
+                unidadesContainer.appendChild(card);
+            });
+        }
+
+        // Función para actualizar las metas anuales
+        function actualizarMetasAnuales(curso) {
+            const planificacion = allPlanificacionesData[curso];
+            if (!planificacion) {
+                metasAnualesContainer.innerHTML = '';
+                return;
+            }
+            metasAnualesContainer.innerHTML = `
+                <h2 class="text-2xl font-semibold mb-2 text-indigo-700">Metas Anuales</h2>
+                <ul class="list-disc list-inside text-gray-700 space-y-1">
+                    ${planificacion.metas.map(meta => `<li>${meta}</li>`).join('')}
+                </ul>
+            `;
+        }
+
+        // Función para mostrar el modal con el detalle de la unidad
+        function mostrarModalUnidad(unidad, curso) {
+            unidadSeleccionada = unidad;
+            modalTitle.textContent = `${unidad.unidad}: ${unidad.nombre}`;
+            modalBody.innerHTML = `
+                <div>
+                    <h4 class="text-xl font-semibold text-indigo-700">Descripción</h4>
+                    <p>${unidad.descripcion}</p>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-indigo-700 mt-4">Objetivos de Aprendizaje (OA)</h4>
+                    <ul class="list-disc list-inside">
+                        ${unidad.oas.map(oa => `<li>${oa}</li>`).join('')}
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-indigo-700 mt-4">Aprendizajes Profundos</h4>
+                    <p>${unidad.aprendizajesProfundos}</p>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-indigo-700 mt-4">Competencias Globales</h4>
+                    <p>${unidad.competencias}</p>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-indigo-700 mt-4">Clases Necesarias</h4>
+                    <p>${unidad.clases}</p>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-indigo-700 mt-4">Aporte a las Metas Anuales</h4>
+                    <p>${unidad.aporteMetas}</p>
+                </div>
+            `;
+            modalUnidad.classList.remove('hidden');
+        }
+
+        // Función para mostrar el modal de planificación de sesión
+        function mostrarModalSesion() {
+            if (!unidadSeleccionada) return;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            const duracionClaseMatch = unidadSeleccionada.clases.match(/(\d+)\s+sesiones\s+de\s+(\d+)\s+minutos/);
+            const duracionTotal = duracionClaseMatch ? parseInt(duracionClaseMatch[1], 10) * parseInt(duracionClaseMatch[2], 10) : 45;
+            const duracionDesarrollo = duracionTotal > 10 ? duracionTotal - 10 : duracionTotal;
+
+            sesionBody.innerHTML = `
+                <div class="bg-gray-100 p-4 rounded-lg">
+                    <h4 class="text-xl font-bold mb-2">Plantilla para Sesión de Clase</h4>
+                    <p class="text-sm text-gray-600">Fecha de creación: ${dateStr}, ${timeStr}</p>
+                </div>
+                <div class="mt-4">
+                    <h5 class="text-lg font-semibold text-indigo-700">Unidad:</h5>
+                    <p>${unidadSeleccionada.unidad}: ${unidadSeleccionada.nombre}</p>
+                </div>
+                <div class="mt-4">
+                    <h5 class="text-lg font-semibold text-indigo-700">Objetivo de la sesión:</h5>
+                    <p>Escribe aquí el objetivo específico de la sesión.</p>
+                </div>
+                <div class="mt-4">
+                    <h5 class="text-lg font-semibold text-indigo-700">Actividades (Inicio, Desarrollo, Cierre):</h5>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>
+                            <p class="font-medium">Inicio (5 min):</p>
+                            <p>Escribe aquí las actividades de inicio (ej: saludo, recordatorio de la clase anterior).</p>
+                        </li>
+                        <li>
+                            <p class="font-medium">Desarrollo (${duracionDesarrollo} min):</p>
+                            <p>Escribe aquí las actividades principales de la sesión, extrayendo información de la unidad:</p>
+                            <ul class="list-disc list-inside ml-4 mt-1 text-sm text-gray-600">
+                                <li>**Descripción de la unidad:** ${unidadSeleccionada.descripcion}</li>
+                                <li>**OA clave:** ${unidadSeleccionada.oas[0]}</li>
+                                <li>**Actitudes a trabajar:** [Identificar actitudes relevantes de la unidad]</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <p class="font-medium">Cierre (5 min):</p>
+                            <p>Escribe aquí las actividades de cierre (ej: revisión, preguntas, limpieza).</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="mt-4">
+                    <h5 class="text-lg font-semibold text-indigo-700">Evaluación:</h5>
+                    <p>Basada en los **Aprendizajes Profundos** y **Competencias Globales** de la unidad.</p>
+                    <p class="text-sm mt-1 text-gray-600">Criterios de evaluación:</p>
+                    <ul class="list-disc list-inside ml-4 text-sm text-gray-600">
+                        <li>Criterios específicos basados en la descripción y los OA de la unidad.</li>
+                        <li>Considerar las competencias y actitudes a trabajar.</li>
+                    </ul>
+                </div>
+            `;
+            modalSesion.classList.remove('hidden');
+            modalUnidad.classList.add('hidden');
+        }
+
+        // Event listeners para los modales
+        closeModalBtn.addEventListener('click', () => {
+            modalUnidad.classList.add('hidden');
+        });
+
+        crearSesionBtn.addEventListener('click', mostrarModalSesion);
+
+        closeSesionModalBtn.addEventListener('click', () => {
+            modalSesion.classList.add('hidden');
+        });
+        
+        // Event listener para el selector de cursos
+        cursoSelector.addEventListener('change', (e) => {
+            const cursoSeleccionado = e.target.value;
+            crearTarjetasUnidades(cursoSeleccionado);
+            actualizarMetasAnuales(cursoSeleccionado);
+        });
+
+        // Cargar las tarjetas y metas del curso por defecto (1° básico) al iniciar la página
+        const cursoInicial = cursoSelector.value;
+        crearTarjetasUnidades(cursoInicial);
+        actualizarMetasAnuales(cursoInicial);
+
+    </script>
+
+</body>
+</html>
